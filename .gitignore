@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+.uv/
+
+# Trained artifacts — too large for git
+trained_policy.pt
+
+# Trajectories — generated at runtime
+trajectories/
+
+# Environment variables
+.env
+
+# Mac
+.DS_Store
+
+# uv
+uv.lock
+
+# IDE
+.vscode/
+.idea/

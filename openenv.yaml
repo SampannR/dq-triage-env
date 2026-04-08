@@ -1,0 +1,107 @@
+name: dq_triage_env
+version: "1.0.0"
+description: >
+  A Data Quality Triage Agent environment where an AI agent autonomously
+  inspects a dirty dataset, diagnoses data quality problems across columns,
+  and applies the right sequence of fixes — filling nulls, casting types,
+  dropping duplicates, and rejecting bad rows — until the dataset meets a
+  defined quality standard before submitting it for scoring.
+
+author: sampannR
+license: BSD
+
+# Server config
+server:
+  host: 0.0.0.0
+  port: 8000
+  workers: 2
+
+# The three tasks — easy, medium, hard
+tasks:
+  - task_id: easy
+    difficulty: easy
+    description: >
+      Single column null fix. One non-nullable column has nulls injected.
+      Agent must identify the affected column and fill the nulls correctly
+      before submitting.
+    max_steps: 8
+    passing_threshold: 0.85
+    reward_range: [-2.0, 2.0]
+    grader:
+      endpoint: /reset
+      difficulty: easy
+
+  - task_id: medium
+    difficulty: medium
+    description: >
+      Three columns with mixed problem types — dtype mismatch, duplicate rows
+      on the primary key, and out-of-range values across three different columns.
+      Agent must correctly identify and apply the right fix per problem type.
+    max_steps: 12
+    passing_threshold: 0.85
+    reward_range: [-2.0, 2.0]
+    grader:
+      endpoint: /reset
+      difficulty: medium
+
+  - task_id: hard
+    difficulty: hard
+    description: >
+      Full triage. Five to six problems across the dataset — nulls, type errors,
+      duplicates, range violations, and categorical inconsistency all present
+      simultaneously. Step budget forces the agent to prioritize the most
+      damaging problems first. Not all problems can be fixed within the budget.
+    max_steps: 18
+    passing_threshold: 0.85
+    reward_range: [-2.0, 2.0]
+    grader:
+      endpoint: /reset
+      difficulty: hard
+
+# Action space
+actions:
+  - inspect_column
+  - fill_null
+  - cast_type
+  - drop_duplicates
+  - reject_rows
+  - standardize_values
+  - flag_column
+  - inspect_lineage
+  - cascade_delete
+  - submit
+
+observation:
+  - task_id
+  - step
+  - max_steps
+  - total_rows
+  - original_rows
+  - columns
+  - dq_score
+  - estimated_remaining_issues
+  - sequencing_warnings
+  - action_history
+  - order_items_profile
+  - referential_integrity_score
+  - orphaned_items_count
+  - lineage_warning
+  - lineage_impact
+
+reward:
+  min: -2.0
+  max: 2.0
+  terminal: true
+  partial: true
+  description: >
+    Step rewards fire per action based on decomposed per-dimension DQ score
+    improvements across six dimensions including referential integrity.
+    Terminal reward is (final_dq_score^2) * 2.0 with penalties for early
+    submission, excessive row deletion, and unresolved orphaned order_items.
+
+# Environment metadata
+metadata:
+  domain: data_engineering
+  real_world_task: true
+  requires_sequencing: true
+  partial_rewards: true
