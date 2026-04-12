@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 # Data Quality Triage Agent
 
 > An autonomous RL agent that fixes dirty data across linked database tables — not just flags it.
@@ -7,6 +8,17 @@
 [![Python](https://img.shields.io/badge/Python-3.10+-green)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-red)](https://fastapi.tiangolo.com)
 
+=======
+---
+title: Data Quality Triage Agent
+emoji: 🧹
+colorFrom: blue
+colorTo: green
+sdk: docker
+pinned: false
+tags:
+  - openenv
+>>>>>>> Stashed changes
 ---
 
 ## What It Does
